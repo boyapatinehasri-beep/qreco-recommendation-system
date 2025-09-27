@@ -1,0 +1,89 @@
+🎯 DEMO CONFIGURATION - How to Change Products for Each Retailer
+
+========================================
+📝 HOW TO CUSTOMIZE PRODUCTS
+========================================
+
+To change which products each retailer shows, edit the file:
+frontend/index.html
+
+Find this section (around line 350):
+```javascript
+const retailerProducts = {
+    1: [101, 102, 105], // TechMart Solutions - Groceries + Electronics
+    2: [103, 104, 106], // Global Retail Hub - Bath + Household + Electronics  
+    3: [105, 107, 108], // Smart Commerce - Electronics + Furniture + Appliances
+    4: [101, 103, 107], // Digital Wholesale - Groceries + Bath + Furniture
+    5: [102, 104, 106, 108] // Future Retail - Groceries + Household + Electronics + Appliances
+};
+```
+
+========================================
+🏪 CURRENT RETAILER SETUP
+========================================
+
+1. TechMart Solutions (Mumbai)
+   Products: Rice Pack, Oil Can, Laptop
+
+2. Global Retail Hub (Delhi)
+   Products: Shampoo, Detergent, Smartphone
+
+3. Smart Commerce (Bangalore)
+   Products: Laptop, Office Chair, Coffee Machine
+
+4. Digital Wholesale (Chennai)
+   Products: Rice Pack, Shampoo, Office Chair
+
+5. Future Retail (Pune)
+   Products: Oil Can, Detergent, Smartphone, Coffee Machine
+
+========================================
+📦 AVAILABLE PRODUCTS
+========================================
+
+101 - Rice Pack (Groceries) - ₹50
+102 - Oil Can (Groceries) - ₹120
+103 - Shampoo (Bath) - ₹80
+104 - Detergent (Household) - ₹90
+105 - Laptop (Electronics) - ₹45,000
+106 - Smartphone (Electronics) - ₹25,000
+107 - Office Chair (Furniture) - ₹8,000
+108 - Coffee Machine (Appliances) - ₹15,000
+
+========================================
+✏️ HOW TO CHANGE
+========================================
+
+1. Open frontend/index.html in a text editor
+2. Find the retailerProducts section
+3. Change the numbers in the arrays
+4. Save the file
+5. Refresh your browser
+
+Example: To make TechMart Solutions show only electronics:
+Change: 1: [101, 102, 105]
+To:     1: [105, 106]
+
+This will show only Laptop and Smartphone for TechMart Solutions.
+
+========================================
+🎯 DEMO TIPS
+========================================
+
+- Each retailer can have 1-4 products
+- Use product IDs (101, 102, etc.) not names
+- Mix different categories for variety
+- Save and refresh browser after changes
+- Test each retailer to see the changes
+
+========================================
+🚀 QUICK DEMO SETUP
+========================================
+
+For a good demo flow:
+1. Start with TechMart Solutions (shows basic products)
+2. Then Global Retail Hub (shows different mix)
+3. Then Smart Commerce (shows premium products)
+4. Show how each retailer gets different recommendations
+
+This demonstrates the personalization feature!

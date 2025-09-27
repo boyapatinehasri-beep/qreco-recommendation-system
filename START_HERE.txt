@@ -1,0 +1,41 @@
+🎯 QWIPO B2B RECOMMENDATION SYSTEM
+
+========================================
+🚀 HOW TO START
+========================================
+
+Just double-click: frontend/index.html
+
+That's it! The system will open in your browser and work immediately.
+Perfect for demos - fast loading and smooth performance!
+
+========================================
+🎮 WHAT YOU'LL SEE
+========================================
+
+1. Beautiful web interface opens
+2. Select retailers from the left panel
+3. View personalized product recommendations
+4. Click like/dislike buttons to provide feedback
+5. See real-time statistics at the bottom
+
+========================================
+✅ FEATURES WORKING
+========================================
+
+- ✅ Retailer selection
+- ✅ Product recommendations
+- ✅ Like/dislike feedback
+- ✅ Real-time statistics
+- ✅ Beautiful responsive design
+- ✅ No installation required
+- ✅ Works in any browser
+
+========================================
+🎯 THAT'S IT!
+========================================
+
+Just open frontend/index.html and enjoy your 
+complete B2B recommendation system!
+
+Built for HacXLerate Hackathon - Qwipo B2B Marketplace

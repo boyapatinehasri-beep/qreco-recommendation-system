@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwipo B2B Recommendation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .retailer-selection {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .retailer-selection h2 {
+            margin-bottom: 20px;
+            color: #4a5568;
+            font-size: 1.5rem;
+        }
+
+        .retailer-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .retailer-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .retailer-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .retailer-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .retailer-location {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .retailer-card.selected .retailer-location {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .recommendations {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .recommendations h2 {
+            margin-bottom: 20px;
+            color: #4a5568;
+            font-size: 1.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .product-category {
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .feedback-btn {
+            flex: 1;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .like-btn {
+            background: #48bb78;
+            color: white;
+        }
+
+        .like-btn:hover {
+            background: #38a169;
+        }
+
+        .dislike-btn {
+            background: #f56565;
+            color: white;
+        }
+
+        .dislike-btn:hover {
+            background: #e53e3e;
+        }
+
+        .feedback-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .stats-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #f56565;
+        }
+
+        .success-message {
+            background: #c6f6d5;
+            color: #2f855a;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #48bb78;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 Qwipo B2B Marketplace</h1>
+            <p>Personalized Product Recommendations for Enhanced Retailer Experience</p>
+        </div>
+
+        <div class="main-content">
+            <div class="retailer-selection">
+                <h2>Select Retailer</h2>
+                <div id="retailers-list">
+                    <!-- Retailers will be loaded here -->
+                </div>
+            </div>
+
+            <div class="recommendations">
+                <h2>Product Recommendations</h2>
+                <div id="recommendations-content">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Select a retailer to view personalized recommendations</p>
+                    </div>
+                </div>
+                
+                <!-- Total Amount Section -->
+                <div id="total-section" style="display: none; margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #667eea;">
+                    <h3 style="margin-bottom: 10px; color: #4a5568;">Selected Products Total</h3>
+                    <div id="selected-products-list" style="margin-bottom: 10px;"></div>
+                    <div style="font-size: 1.2rem; font-weight: bold; color: #667eea;">
+                        Total Amount: ₹<span id="total-amount">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h2 style="margin-bottom: 20px; color: #4a5568;">System Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-retailers">-</div>
+                    <div class="stat-label">Total Retailers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-products">-</div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-transactions">-</div>
+                    <div class="stat-label">Total Transactions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="recommendations-served">0</div>
+                    <div class="stat-label">Recommendations Served</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo data - works without server
+        const demoRetailers = [
+            { retailer_id: 1, name: "TechMart Solutions", location: "Mumbai" },
+            { retailer_id: 2, name: "Global Retail Hub", location: "Delhi" },
+            { retailer_id: 3, name: "Smart Commerce", location: "Bangalore" },
+            { retailer_id: 4, name: "Digital Wholesale", location: "Chennai" },
+            { retailer_id: 5, name: "Future Retail", location: "Pune" },
+            { retailer_id: 6, name: "Metro Distributors", location: "Kolkata" },
+            { retailer_id: 7, name: "Elite Trading Co.", location: "Ahmedabad" },
+            { retailer_id: 8, name: "Prime Suppliers", location: "Hyderabad" },
+            { retailer_id: 9, name: "Urban Commerce", location: "Jaipur" },
+            { retailer_id: 10, name: "Express Wholesale", location: "Kochi" }
+        ];
+
+        const demoProducts = [
+            { product_id: 101, name: "Rice Pack", category: "Groceries", price: 50 },
+            { product_id: 102, name: "Oil Can", category: "Groceries", price: 120 },
+            { product_id: 103, name: "Shampoo", category: "Bath", price: 80 },
+            { product_id: 104, name: "Detergent", category: "Household", price: 90 },
+            { product_id: 105, name: "Laptop", category: "Electronics", price: 45000 },
+            { product_id: 106, name: "Smartphone", category: "Electronics", price: 25000 },
+            { product_id: 107, name: "Office Chair", category: "Furniture", price: 8000 },
+            { product_id: 108, name: "Coffee Machine", category: "Appliances", price: 15000 },
+            { product_id: 109, name: "Tablet", category: "Electronics", price: 18000 },
+            { product_id: 110, name: "Headphones", category: "Electronics", price: 3000 },
+            { product_id: 111, name: "Desk Lamp", category: "Furniture", price: 2500 },
+            { product_id: 112, name: "Microwave", category: "Appliances", price: 12000 },
+            { product_id: 113, name: "Tea Pack", category: "Groceries", price: 75 },
+            { product_id: 114, name: "Soap", category: "Bath", price: 45 },
+            { product_id: 115, name: "Floor Cleaner", category: "Household", price: 150 },
+            { product_id: 116, name: "Monitor", category: "Electronics", price: 22000 },
+            { product_id: 117, name: "Keyboard", category: "Electronics", price: 2000 },
+            { product_id: 118, name: "Mouse", category: "Electronics", price: 800 },
+            { product_id: 119, name: "Bookshelf", category: "Furniture", price: 6000 },
+            { product_id: 120, name: "Refrigerator", category: "Appliances", price: 35000 }
+        ];
+
+        // Define specific products for each retailer
+        const retailerProducts = {
+            1: [101, 102, 105, 109], // TechMart Solutions - Groceries + Electronics
+            2: [103, 104, 106, 110], // Global Retail Hub - Bath + Household + Electronics  
+            3: [105, 107, 108, 111], // Smart Commerce - Electronics + Furniture + Appliances
+            4: [101, 103, 107, 112], // Digital Wholesale - Groceries + Bath + Furniture
+            5: [102, 104, 106, 108, 113], // Future Retail - Groceries + Household + Electronics + Appliances
+            6: [114, 115, 116, 117], // Metro Distributors - Bath + Household + Electronics
+            7: [118, 119, 120, 101], // Elite Trading Co. - Electronics + Furniture + Appliances + Groceries
+            8: [102, 103, 105, 106, 107], // Prime Suppliers - Mixed categories
+            9: [108, 109, 110, 111, 112], // Urban Commerce - Electronics + Furniture + Appliances
+            10: [113, 114, 115, 116, 117, 118] // Express Wholesale - Groceries + Bath + Household + Electronics
+        };
+
+        let selectedRetailerId = null;
+        let recommendationsServed = 0;
+        let selectedProducts = []; // Track selected products for total calculation
+
+        // Load retailers on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRetailers();
+            loadStats();
+        });
+
+        function loadRetailers() {
+            const retailersList = document.getElementById('retailers-list');
+            retailersList.innerHTML = '';
+            
+            demoRetailers.forEach(retailer => {
+                const retailerCard = document.createElement('div');
+                retailerCard.className = 'retailer-card';
+                retailerCard.onclick = () => selectRetailer(retailer.retailer_id, retailerCard);
+                
+                retailerCard.innerHTML = `
+                    <div class="retailer-name">${retailer.name}</div>
+                    <div class="retailer-location">📍 ${retailer.location}</div>
+                `;
+                
+                retailersList.appendChild(retailerCard);
+            });
+        }
+
+        function selectRetailer(retailerId, element) {
+            // Remove previous selection
+            document.querySelectorAll('.retailer-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selection to clicked card
+            element.classList.add('selected');
+            selectedRetailerId = retailerId;
+            
+            // Clear cart when switching retailers
+            selectedProducts = [];
+            updateTotalDisplay();
+            
+            // Load recommendations
+            loadRecommendations(retailerId);
+        }
+
+        function loadRecommendations(retailerId) {
+            const content = document.getElementById('recommendations-content');
+            content.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading personalized recommendations...</p>
+                </div>
+            `;
+
+            // Fast loading for demo
+            setTimeout(() => {
+                // Get specific products for this retailer
+                const retailerProductIds = retailerProducts[retailerId] || [];
+                const recommendations = retailerProductIds.map(id => 
+                    demoProducts.find(product => product.product_id === id)
+                ).filter(Boolean);
+                
+                displayRecommendations(recommendations);
+                recommendationsServed++;
+                document.getElementById('recommendations-served').textContent = recommendationsServed;
+            }, 200);
+        }
+
+        function displayRecommendations(recommendations) {
+            const content = document.getElementById('recommendations-content');
+            
+            content.innerHTML = `
+                <div class="product-grid">
+                    ${recommendations.map(product => `
+                        <div class="product-card">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-category">${product.category}</div>
+                            <div class="product-price">₹${product.price}</div>
+                            <div class="feedback-buttons">
+                                <button class="feedback-btn like-btn" onclick="addToCart(${product.product_id})">
+                                    🛒 Add to Cart
+                                </button>
+                                <button class="feedback-btn dislike-btn" onclick="submitFeedback(${product.product_id}, false)">
+                                    👎 Dislike
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function addToCart(productId) {
+            if (!selectedRetailerId) return;
+
+            // Find the product
+            const product = demoProducts.find(p => p.product_id === productId);
+            if (!product) return;
+
+            // Check if product is already in cart
+            const existingIndex = selectedProducts.findIndex(p => p.product_id === productId);
+            if (existingIndex === -1) {
+                // Add to cart
+                selectedProducts.push(product);
+                showSuccess(`Added ${product.name} to cart! 🛒`);
+                updateTotalDisplay();
+            } else {
+                showSuccess(`${product.name} is already in cart!`);
+            }
+        }
+
+        function submitFeedback(productId, liked) {
+            if (!selectedRetailerId) return;
+
+            // Show success message
+            showSuccess(`Feedback submitted successfully! ${liked ? '👍' : '👎'}`);
+            
+            // Disable the buttons for this product
+            const buttons = document.querySelectorAll(`[onclick*="${productId}"]`);
+            buttons.forEach(btn => btn.disabled = true);
+        }
+
+        function updateTotalDisplay() {
+            const totalSection = document.getElementById('total-section');
+            const selectedProductsList = document.getElementById('selected-products-list');
+            const totalAmount = document.getElementById('total-amount');
+
+            if (selectedProducts.length === 0) {
+                totalSection.style.display = 'none';
+                return;
+            }
+
+            totalSection.style.display = 'block';
+
+            // Display selected products
+            selectedProductsList.innerHTML = selectedProducts.map(product => 
+                `<div style="display: flex; justify-content: space-between; margin-bottom: 5px; padding: 5px; background: white; border-radius: 5px;">
+                    <span>${product.name}</span>
+                    <span>₹${product.price}</span>
+                </div>`
+            ).join('');
+
+            // Calculate total
+            const total = selectedProducts.reduce((sum, product) => sum + product.price, 0);
+            totalAmount.textContent = total.toLocaleString();
+        }
+
+        function loadStats() {
+            // Use demo data for stats
+            document.getElementById('total-retailers').textContent = demoRetailers.length;
+            document.getElementById('total-products').textContent = demoProducts.length;
+            document.getElementById('total-transactions').textContent = '25'; // Demo transaction count
+        }
+
+        function showError(message) {
+            const content = document.getElementById('recommendations-content');
+            content.innerHTML = `
+                <div class="error-message">
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+        }
+
+        function showSuccess(message) {
+            // Create a temporary success message
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.innerHTML = `<strong>Success:</strong> ${message}`;
+            
+            document.querySelector('.container').insertBefore(successDiv, document.querySelector('.main-content'));
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
